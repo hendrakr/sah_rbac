@@ -4,7 +4,7 @@
 
 @section('content')
 
-<div class="row">
+        <div class="row">
                             <div class="col-12">
                                 <div class="page-title-box d-flex align-items-center justify-content-between">
                                     <div class="page-title">

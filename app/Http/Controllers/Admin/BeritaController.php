@@ -3,154 +3,154 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use App\Models\Berita;
 use App\Models\KategoriBerita;
-use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage; // Import Storage
 
 class BeritaController extends Controller
 {
+    // Page index
     public function index()
     {
-        // Mengambil semua kategori untuk dropdown di form
-        $kategori = KategoriBerita::all(); 
+        $kategori = KategoriBerita::orderBy('name')->get();
         return view('backend.berita.index', compact('kategori'));
     }
 
-    public function datatable()
+    // Datatables
+    public function datatable(Request $request)
     {
-        $data = Berita::with('kategori')->latest()->get();
+        $query = Berita::with('kategori')->select('berita.*');
 
-        return datatables()->of($data)
-            ->addIndexColumn() // Mengatasi warning DT_RowIndex
-            ->addColumn('kategori', fn($row) => $row->kategori->name ?? '-') 
-            ->addColumn('status_publish', fn($row) =>
-                $row->status_publish == 'publish'
-                    ? '<span class="badge bg-success">Publish</span>'
-                    : '<span class="badge bg-secondary">Draft</span>'
-            )
-            ->addColumn('gambar', function($row){
-                if (!$row->gambar) return '-';
-                // Menggunakan asset() untuk mengakses file dari public/storage
-                return '<img src="'.asset('storage/berita/'.$row->gambar).'" width="70">';
+        return DataTables::of($query)
+            ->addIndexColumn()
+            ->editColumn('created_at', fn($r) => $r->created_at->format('Y-m-d'))
+            ->addColumn('kategori', fn($r) => $r->kategori->name)
+            ->addColumn('gambar', function($r){
+                return $r->gambar
+                    ? '<img src="'.asset('uploads/berita/'.$r->gambar).'" width="60">'
+                    : '-';
             })
-            ->addColumn('aksi', function($row){
+            ->addColumn('action', function($r){
                 return '
-                    <button class="btn btn-sm btn-warning edit" data-id="'.$row->id.'">Edit</button>
-                    <button class="btn btn-sm btn-danger delete" data-id="'.$row->id.'">Hapus</button>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button class="btn btn-warning editBtn" data-id="'.$r->id.'">
+                        <i class="mdi mdi-pencil"></i> Ubah
+                    </button>
+                    <button class="btn btn-danger deleteBtn" data-id="'.$r->id.'">
+                        <i class="mdi mdi-delete"></i> Hapus
+                    </button>
+                </div>
                 ';
             })
-            ->rawColumns(['aksi','gambar','status_publish'])
+            ->rawColumns(['action','gambar'])
             ->make(true);
     }
 
-    public function store(Request $r)
+    // Store
+    public function store(Request $request)
     {
-        $r->validate([
-            'judul' => 'required|string|max:255',
+        $request->validate([
             'kategori_id' => 'required|exists:kategori_berita,id',
-            'konten' => 'required',
+            'judul'       => 'required|string|max:255|unique:berita,judul',
+            'konten'      => 'required|string',
+            'gambar'      => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
             'status_publish' => 'required|in:draft,publish',
-            'gambar' => 'nullable|image|max:2048',
+            'status_headline' => 'required|in:ya,tidak'
         ]);
 
-        $slug = Str::slug($r->judul);
-        // Pastikan slug unik saat create
-        $baseSlug = $slug;
-        $i = 1;
-        while (Berita::where('slug', $slug)->exists()) {
-            $slug = $baseSlug . '-' . $i++;
+        $slug = Str::slug($request->judul);
+        $base = $slug; $i=1;
+        while (Berita::where('slug',$slug)->exists()) {
+            $slug = $base.'-'.$i++;
         }
 
+        // Upload gambar
         $fileName = null;
-        if ($r->hasFile('gambar')) {
-            $fileName = time() . '.' . $r->gambar->extension();
-            // Store di direktori storage/app/public/berita
-            $r->gambar->storeAs('public/berita', $fileName);
+        if ($request->hasFile('gambar')) {
+            $fileName = time().'-'.uniqid().'.'.$request->gambar->extension();
+            $request->gambar->move(public_path('uploads/berita'), $fileName);
         }
 
-        Berita::create([
-            'kategori_id' => $r->kategori_id,
-            'judul' => $r->judul,
+        $berita = Berita::create([
+            'kategori_id' => $request->kategori_id,
+            'judul' => $request->judul,
             'slug' => $slug,
             'gambar' => $fileName,
-            'konten' => $r->konten,
-            'status_publish' => $r->status_publish,
+            'konten' => $request->konten,
+            'status_publish' => $request->status_publish,
+            'status_headline' => $request->status_headline
         ]);
 
-        return response()->json(['success' => true]);
+        return response()->json(['message' => 'Berita berhasil dibuat', 'data' => $berita]);
     }
 
-   // BeritaController.php
-    public function show($id) // Ganti Implicit Model Binding menjadi Explicit ID
+    // Show
+    public function show($id)
     {
-        // Cari data berita berdasarkan ID, dan eager load relasi 'kategori'
-        $berita = Berita::with('kategori')->find($id);
-
-        // Jika berita tidak ditemukan
-        if (!$berita) {
-            return response()->json(['message' => 'Berita tidak ditemukan'], 404);
-        }
-        
-        // Kembalikan model Berita LENGKAP sebagai JSON
-        // Ini akan mencakup semua kolom (judul, konten, kategori_id, dll)
+        $berita = Berita::findOrFail($id);
         return response()->json($berita);
     }
-    public function update(Request $r, Berita $berita)
+
+    // Update
+    public function update(Request $request, $id)
     {
-        $r->validate([
-            'judul' => 'required|string|max:255',
+        $berita = Berita::findOrFail($id);
+
+        $request->validate([
             'kategori_id' => 'required|exists:kategori_berita,id',
-            'konten' => 'required',
+            'judul'       => 'required|string|max:255|unique:berita,judul,'.$berita->id,
+            'konten'      => 'required|string',
+            'gambar'      => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
             'status_publish' => 'required|in:draft,publish',
-            'gambar' => 'nullable|image|max:2048',
+            'status_headline' => 'required|in:ya,tidak'
         ]);
 
-        $fileName = $berita->gambar;
-        $slug = $berita->slug;
-
-        // Cek jika judul berubah, generate slug baru yang unik
-        if ($r->judul != $berita->judul) {
-            $slug = Str::slug($r->judul);
-            $baseSlug = $slug;
-            $i = 1;
-            // Cek keunikan slug, kecuali ID berita yang sedang diupdate
-            while (Berita::where('slug', $slug)->where('id','!=',$berita->id)->exists()) {
-                $slug = $baseSlug . '-' . $i++;
-            }
+        $slug = Str::slug($request->judul);
+        $base = $slug; $i=1;
+        while (Berita::where('slug',$slug)->where('id','!=',$berita->id)->exists()) {
+            $slug = $base.'-'.$i++;
         }
 
-        if ($r->hasFile('gambar')) {
-            // Hapus gambar lama jika ada
-            if ($berita->gambar) {
-                 Storage::delete('public/berita/' . $berita->gambar);
+        // Upload gambar baru
+        $fileName = $berita->gambar;
+        if ($request->hasFile('gambar')) {
+
+            // hapus file lama
+            if ($berita->gambar && file_exists(public_path('uploads/berita/'.$berita->gambar))) {
+                unlink(public_path('uploads/berita/'.$berita->gambar));
             }
-            
-            $fileName = time() . '.' . $r->gambar->extension();
-            $r->gambar->storeAs('public/berita', $fileName);
+
+            $fileName = time().'-'.uniqid().'.'.$request->gambar->extension();
+            $request->gambar->move(public_path('uploads/berita'), $fileName);
         }
 
         $berita->update([
-            'kategori_id' => $r->kategori_id,
-            'judul' => $r->judul,
-            'konten' => $r->konten,
-            'status_publish' => $r->status_publish,
+            'kategori_id' => $request->kategori_id,
+            'judul' => $request->judul,
+            'slug' => $slug,
             'gambar' => $fileName,
-            'slug' => $slug, 
+            'konten' => $request->konten,
+            'status_publish' => $request->status_publish,
+            'status_headline' => $request->status_headline
         ]);
 
-        return response()->json(['success' => true]);
+        return response()->json(['message' => 'Berita berhasil diperbarui']);
     }
 
-    public function destroy(Berita $berita)
+    // Destroy
+    public function destroy($id)
     {
-        // Hapus file dari storage sebelum menghapus record
-        if ($berita->gambar) {
-            Storage::delete('public/berita/'.$berita->gambar);
+        $berita = Berita::findOrFail($id);
+
+        // hapus file
+        if ($berita->gambar && file_exists(public_path('uploads/berita/'.$berita->gambar))) {
+            unlink(public_path('uploads/berita/'.$berita->gambar));
         }
 
         $berita->delete();
-        return response()->json(['success' => true]);
+
+        return response()->json(['message' => 'Berita berhasil dihapus']);
     }
 }

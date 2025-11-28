@@ -21,8 +21,13 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-        <button class="btn btn-primary">Simpan</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"> <i class="mdi mdi-close"></i>
+                    Tutup
+                </button>
+
+                <button type="submit" class="btn btn-success"><i class="mdi mdi-content-save"></i>
+                    Simpan
+                </button>
       </div>
     </form>
   </div>
@@ -53,9 +58,14 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-        <button class="btn btn-primary">Update</button>
-      </div>
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="mdi mdi-close"></i>
+        Tutup
+    </button>
+
+    <button type="submit" class="btn btn-warning"><i class="mdi mdi-content-save"></i>
+        Update
+    </button>
+</div>
     </form>
   </div>
 </div>

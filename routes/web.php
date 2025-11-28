@@ -55,12 +55,13 @@ Route::middleware(['auth', 'backend'])
             Route::get('kategori_berita/datatable', [\App\Http\Controllers\Admin\KategoriBeritaController::class, 'datatable'])->name('kategori_berita.datatable');
             Route::resource('kategori_berita', \App\Http\Controllers\Admin\KategoriBeritaController::class)->except(['create','edit']);
 
-            // ROUTE UNTUK BERITA
-            Route::get('/berita/datatable', [BeritaController::class, 'datatable'])
-            ->name('berita.datatable');
-            // ROUTE RESOURCE UNTUK GET, POST, DELETE, PUT (SHOW dipanggil oleh AJAX EDIT)
-            Route::resource('/berita', BeritaController::class)
-            ->except(['create', 'edit']);
+            Route::get('berita/datatable', [\App\Http\Controllers\Admin\BeritaController::class, 'datatable'])->name('berita.datatable');
+            Route::resource('berita', \App\Http\Controllers\Admin\BeritaController::class)->except(['create','edit']);
+
+            Route::get('jdih/datatable', [\App\Http\Controllers\Admin\JdihController::class, 'datatable'])
+        ->name('jdih.datatable');
+            Route::resource('jdih', \App\Http\Controllers\Admin\JdihController::class)
+        ->except(['create','edit']);
 
         });
 

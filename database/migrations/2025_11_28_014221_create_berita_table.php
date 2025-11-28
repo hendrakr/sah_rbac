@@ -15,6 +15,7 @@ return new class extends Migration {
             $table->string('gambar')->nullable(); // upload gambar
             $table->text('konten');
             $table->enum('status_publish', ['draft', 'publish'])->default('draft');
+             $table->enum('status_headline', ['ya', 'tidak'])->default('tidak');
             $table->timestamps();
         });
     }

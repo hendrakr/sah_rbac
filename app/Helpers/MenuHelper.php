@@ -73,6 +73,11 @@ class MenuHelper
                         'route' => 'backend.berita.index',
                         'show'  => $u->can('berita.view'),
                     ],
+                    [
+                        'title' => 'JDIH',
+                        'route' => 'backend.jdih.index',
+                        'show'  => $u->can('jdih.view'),
+                    ],
                 ]
             ],
 
