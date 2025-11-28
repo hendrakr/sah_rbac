@@ -45,8 +45,37 @@ class MenuHelper
                         'route' => 'backend.permissions.index',
                         'show'  => $u->can('permission.view'),
                     ],
+                    
                 ]
             ],
+
+            // ==================================
+            // DATA PUBLIKASI (Admin Only)
+            // ==================================
+
+            // ==================================
+            // DATA KATEGORI BERITA 
+            // ==================================
+            [
+                'title' => 'Publikasi',
+                'icon'  => 'mdi mdi-file',
+                'show'  => (
+                    $u->can('kategori_berita.view')
+                ),
+                'children' => [
+                    [
+                        'title' => 'Kategori Berita',
+                        'route' => 'backend.kategori_berita.index',
+                        'show'  => $u->can('kategori_berita.view'),
+                    ],
+                    [
+                        'title' => 'Berita',
+                        'route' => 'backend.berita.index',
+                        'show'  => $u->can('berita.view'),
+                    ],
+                ]
+            ],
+
 
             // ==================================
             // DATA SPASIAL

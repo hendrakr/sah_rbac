@@ -3,32 +3,88 @@
 @section('title','Manajemen Permission')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h4>Manajemen Permission</h4>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPermModal">
-        <i class="mdi mdi-plus"></i> Tambah Permission
-    </button>
-</div>
 
-<div class="card">
-    <div class="card-body">
-        <table id="permTable" class="table table-bordered w-100">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th width="160px">Aksi</th>
-                </tr>
-            </thead>
-        </table>
+                    <div class="row">
+                            <div class="col-12">
+                                <div class="page-title-box d-flex align-items-center justify-content-between">
+                                    <div class="page-title">
+                                        <h4 class="mb-0 font-size-18">Manajemen Permission</h4>
+                                        <ol class="breadcrumb">
+                                            <li class="breadcrumb-item"><a href="javascript: void(0);">Data Master</a></li>
+                                            <li class="breadcrumb-item"><a href="{{ route('backend.users.index') }}">Pengguna</a></li>
+                                            <li class="breadcrumb-item active">Pengaturan Permission</li>
+                                        </ol>
+                                    </div>
+
+                                     
+                                </div>
+                            </div>
+                    </div>
+
+
+<div class="page-content-wrapper">
+ <div class="row">
+    <div class="col-12">
+
+        <div class="card">
+            <div class="card-body">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPermModal">
+                <i class="mdi mdi-plus"></i> Tambah Permission
+            </button>
+            <p>
+                <table id="permTable"
+                 class="table  table-sm  table-bordered dt-responsive nowrap"
+                                                style="border-collapse: collapse; border-spacing: 0; width: 100%;"
+                >
+                    <thead>
+                        <tr class="table-light">
+                            <th>No</th>
+                            <th>Name</th>
+                            <th width="160px">Aksi</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
     </div>
+ </div>
 </div>
-
 @include('backend.permissions.modal', ['permissions' => $permissions])
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
+/* ============================================================
+   TOAST — SAMA PERSIS DENGAN MODUL USER
+   ============================================================ */
+const Toast = Swal.mixin({
+    toast: true,
+    position: 'top-end',
+    timer: 2000,
+    timerProgressBar: true,
+    showConfirmButton: false,
+    didOpen: (toast) => {
+        toast.addEventListener('mouseenter', Swal.stopTimer)
+        toast.addEventListener('mouseleave', Swal.resumeTimer)
+    }
+});
+
+function toastSuccess(message) {
+    Toast.fire({
+        icon: 'success',
+        title: message
+    });
+}
+
+function toastError(message) {
+    Toast.fire({
+        icon: 'error',
+        title: message
+    });
+}
+
 $(function () {
     var permTable = $('#permTable').DataTable({
         processing: true,
@@ -39,7 +95,7 @@ $(function () {
             { data: 'name' },
             { data: 'action', orderable:false, searchable:false }
         ],
-        language: { url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/id.json" }
+        language: { url: "{{ asset('backend/datatables/i18n/id.json') }}" }
     });
 
     $('#addPermForm').submit(function (e) {

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\DataController;
 use App\Http\Controllers\MetadataController;
+use App\Http\Controllers\Admin\BeritaController;
 
 // =====================================
 // AUTH
@@ -47,7 +48,23 @@ Route::middleware(['auth', 'backend'])
 
             Route::get('permissions/datatable', [PermissionController::class, 'datatable'])->name('permissions.datatable');
             Route::resource('permissions', PermissionController::class)->except(['create', 'edit']);
+       
+            Route::get('permissions/datatable', [PermissionController::class, 'datatable'])->name('permissions.datatable');
+            Route::resource('permissions', PermissionController::class)->except(['create', 'edit']);
+            
+            Route::get('kategori_berita/datatable', [\App\Http\Controllers\Admin\KategoriBeritaController::class, 'datatable'])->name('kategori_berita.datatable');
+            Route::resource('kategori_berita', \App\Http\Controllers\Admin\KategoriBeritaController::class)->except(['create','edit']);
+
+            // ROUTE UNTUK BERITA
+            Route::get('/berita/datatable', [BeritaController::class, 'datatable'])
+            ->name('berita.datatable');
+            // ROUTE RESOURCE UNTUK GET, POST, DELETE, PUT (SHOW dipanggil oleh AJAX EDIT)
+            Route::resource('/berita', BeritaController::class)
+            ->except(['create', 'edit']);
+
         });
+
+      
 
         // ============================
         // CRUD DATA & METADATA

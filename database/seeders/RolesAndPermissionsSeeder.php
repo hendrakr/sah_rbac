@@ -28,6 +28,14 @@ class RolesAndPermissionsSeeder extends Seeder
             'role.view', 'role.create', 'role.edit', 'role.delete',
             'permission.view', 'permission.create', 'permission.edit', 'permission.delete',
 
+            //BERITA
+            //Kategori Berita
+            // di array $permissions tambahkan:
+            'kategori_berita.view','kategori_berita.create',
+            'kategori_berita.edit','kategori_berita.delete',
+
+            'berita.view', 'berita.create', 'berita.edit', 'berita.delete',
+
             // CRUD Data Spasial
             'data.view', 'data.create', 'data.edit', 'data.delete',
 

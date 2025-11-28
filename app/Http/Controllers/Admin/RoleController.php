@@ -19,7 +19,13 @@ class RoleController extends Controller
             if (str_starts_with($p->name, 'user.')) return 'User Management';
             if (str_starts_with($p->name, 'role.')) return 'Role Management';
             if (str_starts_with($p->name, 'permission.')) return 'Permission Management';
-            return 'Others';
+            if (str_starts_with($p->name, 'metadata.')) {
+            return 'Metadata Management'; // Ganti 'Metadata Management' dengan nama grup baru Anda
+            }
+            if (str_starts_with($p->name, 'data.')) {
+            return 'Data Spasial Management'; // Ganti 'Data Spasial Management' dengan nama grup baru Anda
+            }
+            return 'Yang lain';
         });
 
         return view('backend.roles.index', compact('permissions'));

@@ -28,10 +28,19 @@ class PermissionController extends Controller
         $query = Permission::select('permissions.*');
 
         return DataTables::of($query)
+            ->addIndexColumn() 
             ->addColumn('action', function($r){
                 return '
-                    <button class="btn btn-sm btn-warning editPermBtn" data-id="'.$r->id.'">Edit</button>
-                    <button class="btn btn-sm btn-danger deletePermBtn" data-id="'.$r->id.'">Hapus</button>
+
+                 <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-warning editPermBtn" data-id="'.$r->id.'">
+                        <i class="mdi mdi-pencil"></i> Ubah
+                    </button>
+                    <button type="button" class="btn btn-danger deletePermBtn" data-id="'.$r->id.'">
+                        <i class="mdi mdi-delete"></i> Hapus
+                    </button>
+                </div>
+                
                 ';
             })
             ->rawColumns(['action'])
